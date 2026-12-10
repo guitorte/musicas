@@ -529,6 +529,14 @@
       "duracao": 141
     },
     {
+      "id": "six-seven",
+      "titulo": "Six Seven",
+      "arquivo": "audio/six-seven.mp3",
+      "genero": "",
+      "tags": [],
+      "duracao": 170
+    },
+    {
       "id": "sumi-de-fininho",
       "titulo": "Sumi de fininho",
       "arquivo": "audio/sumi-de-fininho.mp3",
