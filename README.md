@@ -33,6 +33,8 @@ Versões da mesma música usam `--` e um rótulo:
 
 O `id` de cada música é o nome do arquivo sem `.mp3`. É ele que vai no link de compartilhar (`?songId=nao-e-fraco`), então o link continua valendo mesmo se a ordem mudar.
 
+**Link de música única:** `?musica=<id>` (ex.: `https://guitorte.github.io/musicas/?musica=miles-impression`) abre a página com *só aquela música* na lista. Funciona com qualquer música do catálogo, inclusive as que não estão no `index` — bom para compartilhar uma faixa sem mostrar as outras. O link normal continua igual.
+
 ## Adicionar uma música
 
 1. No GitHub, abra a pasta `audio/` → **Add file → Upload files** e envie o MP3 (o nome pode ter acento e espaço).

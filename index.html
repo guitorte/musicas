@@ -188,14 +188,20 @@
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             // A lista vem de musicas.json: "index" define quais músicas aparecem e em que ordem.
+            // Link de música única: ?musica=<id> mostra só essa música (pode ser qualquer uma
+            // do catálogo, mesmo fora do index). Sem o parâmetro, a página abre normal.
+            const musicaUnica = new URLSearchParams(window.location.search).get('musica');
+            let modoUnico = false;
             let songs = [];
             try {
                 const res = await fetch('musicas.json', { cache: 'no-cache' });
                 const catalogo = await res.json();
                 const porId = Object.fromEntries(catalogo.musicas.map(m => [m.id, m]));
-                songs = catalogo.index
+                modoUnico = Boolean(musicaUnica && porId[musicaUnica]);
+                songs = (modoUnico ? [musicaUnica] : catalogo.index)
                     .filter(id => porId[id])
                     .map(id => ({ id, title: porId[id].titulo, src: porId[id].arquivo, duracao: porId[id].duracao }));
+                if (modoUnico) document.title = `${songs[0].title} · ${document.title}`;
             } catch (err) {
                 console.error('Falha ao carregar musicas.json:', err);
             }
@@ -352,7 +358,10 @@
                 const urlParams = new URLSearchParams(window.location.search);
                 const songId = urlParams.get('songId');
 
-                if (songId) {
+                if (modoUnico) {
+                    updateSelectedTrackUI(0); // já deixa a música selecionada; o play fica com quem abriu
+                    DOMElements.audioPlayer.src = songs[0].src;
+                } else if (songId) {
                     let songIndex = songs.findIndex(song => song.id === songId);
                     // Links antigos usavam a posição na lista (?songId=song3)
                     const legado = /^song(\d+)$/.exec(songId);
@@ -421,7 +430,8 @@
                     btn.addEventListener('click', (e) => {
                         e.stopPropagation(); // Impede que o clique no botão ative o clique do item da lista pai
                         const songIdToShare = btn.dataset.songId;
-                        const shareLink = `${window.location.origin}${window.location.pathname}?songId=${songIdToShare}`;
+                        const param = modoUnico ? 'musica' : 'songId';
+                        const shareLink = `${window.location.origin}${window.location.pathname}?${param}=${songIdToShare}`;
                         
                         if (navigator.clipboard && navigator.clipboard.writeText) {
                             navigator.clipboard.writeText(shareLink).then(() => {
