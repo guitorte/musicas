@@ -128,6 +128,7 @@
         .play-btn:hover { background: #e0e0e0; transform: scale(1.05); color: var(--background); }
         .play-btn svg { width: 20px; height: 20px; }
 
+        .time-display { font-size: 13px; color: var(--secondary-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
         .extra-controls { display: flex; justify-content: flex-end; align-items: center; gap: 15px; }
         .volume-control { position: relative; }
         .volume-popup { position: absolute; bottom: 45px; right: -25px; background: var(--surface); padding: 15px 12px; border-radius: 8px; /* Corrigido de 88px para 8px */ box-shadow: 0 4px 20px rgba(0,0,0,0.5); opacity: 0; visibility: hidden; transform: translateY(10px); transition: all 0.2s ease; }
@@ -176,6 +177,7 @@
             <button class="control-btn" id="nextBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"></path></svg></button>
         </div>
         <div class="extra-controls">
+            <div class="time-display" id="timeDisplay"></div>
             <div class="volume-control">
                 <button class="control-btn" id="volumeBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"></path></svg></button>
                 <div class="volume-popup" id="volumePopup"><input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="70"></div>
@@ -216,6 +218,7 @@
                 repeatBtn: document.getElementById('repeatBtn'),
                 progressContainer: document.getElementById('progressContainer'),
                 progress: document.getElementById('progress'),
+                timeDisplay: document.getElementById('timeDisplay'),
                 volumeBtn: document.getElementById('volumeBtn'),
                 volumePopup: document.getElementById('volumePopup'),
                 volumeSlider: document.getElementById('volumeSlider'),
@@ -270,6 +273,7 @@
                 } else {
                     DOMElements.currentTrackTitle.textContent = "Selecione uma música";
                 }
+                updateTimeDisplay();
             }
 
             // *** FUNÇÃO NOVA: Atualiza o estado de REPRODUÇÃO (play/pause) e o indicador visual ***
@@ -339,7 +343,17 @@
                 playTrack(newIndex);
             }
 
+            // Contador "posição / duração" (ex.: 1:20 / 3:45). Enquanto o áudio não carrega, usa a duração do musicas.json.
+            function updateTimeDisplay() {
+                const song = songs[state.currentIndex];
+                if (!song) { DOMElements.timeDisplay.textContent = ''; return; }
+                const audio = DOMElements.audioPlayer;
+                const total = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : song.duracao;
+                DOMElements.timeDisplay.textContent = formatDuration(audio.currentTime || 0) + (total ? ` / ${formatDuration(total)}` : '');
+            }
+
             function updateProgress() {
+                updateTimeDisplay();
                 if (!DOMElements.audioPlayer.duration) return;
                 const percentage = (DOMElements.audioPlayer.currentTime / DOMElements.audioPlayer.duration) * 100;
                 DOMElements.progress.style.width = `${percentage}%`;
@@ -475,6 +489,8 @@
                 DOMElements.audioPlayer.addEventListener('play', () => updatePlayingStateUI(true));
                 DOMElements.audioPlayer.addEventListener('pause', () => updatePlayingStateUI(false));
                 DOMElements.audioPlayer.addEventListener('timeupdate', updateProgress);
+                DOMElements.audioPlayer.addEventListener('loadedmetadata', updateTimeDisplay);
+                DOMElements.audioPlayer.addEventListener('emptied', updateTimeDisplay);
                 DOMElements.audioPlayer.addEventListener('ended', () => {
                     state.isRepeating ? playTrack(state.currentIndex) : changeTrack(1);
                 });
